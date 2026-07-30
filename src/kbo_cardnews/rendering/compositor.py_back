@@ -1,0 +1,31 @@
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+TEAM_COLORS={"KIA":"#e61e2b","삼성":"#1677d2","LG":"#c30452","두산":"#171c38","KT":"#222222","SSG":"#ce0e2d","롯데":"#092c5c","한화":"#f36f21","NC":"#244b8f","키움":"#7b1734"}
+def font(size,bold=True):
+    paths=["C:/Windows/Fonts/malgunbd.ttf" if bold else "C:/Windows/Fonts/malgun.ttf","/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"]
+    for p in paths:
+        if Path(p).exists(): return ImageFont.truetype(p,size)
+    return ImageFont.load_default()
+def fit(im,size):
+    s=max(size[0]/im.width,size[1]/im.height); im=im.resize((int(im.width*s),int(im.height*s)),Image.Resampling.LANCZOS)
+    x=(im.width-size[0])//2; y=(im.height-size[1])//2; return im.crop((x,y,x+size[0],y+size[1]))
+def center(d,box,text,f,fill,stroke=0):
+    b=d.textbbox((0,0),text,font=f,stroke_width=stroke); w,h=b[2]-b[0],b[3]-b[1]
+    d.text(((box[0]+box[2]-w)/2,(box[1]+box[3]-h)/2-b[1]),text,font=f,fill=fill,stroke_width=stroke,stroke_fill="#000")
+def compose(background,result,output,width=1080,height=1920):
+    base=fit(Image.open(background).convert("RGB"),(width,height)).convert("RGBA")
+    shade=Image.new("RGBA",base.size,(0,0,0,0)); sd=ImageDraw.Draw(shade); sd.rectangle((0,0,width,height),fill=(0,5,20,45)); sd.rectangle((0,0,width,340),fill=(0,5,20,130)); base=Image.alpha_composite(base,shade)
+    layer=Image.new("RGBA",base.size,(0,0,0,0)); d=ImageDraw.Draw(layer)
+    _,m,day=result.date.split("-"); center(d,(80,30,width-80,145),f"KBO {int(m)}월 {int(day)}일",font(76),"#FFD92F",3); center(d,(30,130,width-30,285),"경기 결과",font(112),"#FFFFFF",5); center(d,(100,280,width-100,325),"K B O  L E A G U E  G A M E  R E S U L T S",font(24),"#5AD8FF")
+    top,bottom,gap=350,1765,14; n=len(result.games); ph=(bottom-top-gap*(n-1))//n
+    for i,g in enumerate(result.games):
+        y=top+i*(ph+gap); x1,x2=45,width-45; c=TEAM_COLORS.get(g.away,"#1474d4")
+        d.rounded_rectangle((x1,y,x2,y+ph),12,fill=(1,8,25,205),outline=c,width=4); d.rectangle((x1+5,y+5,x1+15,y+ph-5),fill=c)
+        d.rounded_rectangle((x1+25,y+16,x1+330,y+62),6,fill=(5,18,43,235),outline="#fff",width=1); d.text((x1+40,y+22),g.stadium or "KBO 구장",font=font(28),fill="#fff")
+        if g.status=="CANCELLED":
+            center(d,(x1+260,y+60,x2-20,y+ph-25),f"{g.away}   경기 취소   {g.home}",font(48),"#fff",2); center(d,(x1+350,y+130,x2-80,y+ph-5),f"({g.reason or '우천'})",font(34),"#6DDCFF")
+        else:
+            d.text((x1+350,y+75),g.away,font=font(40),fill="#fff"); d.text((x2-240,y+75),g.home,font=font(40),fill="#fff")
+            center(d,(x1+320,y+110,x1+555,y+ph-15),str(g.away_score),font(100),"#FFE21A",4); center(d,(x1+545,y+125,x1+665,y+ph-20),"VS",font(38),"#fff",2); center(d,(x1+650,y+110,x2-15,y+ph-15),str(g.home_score),font(100),"#fff",4)
+    d.rectangle((0,1785,width,height),fill=(1,8,25,210)); center(d,(50,1790,width-50,1865),"구독 & 좋아요는 큰 힘이 됩니다!",font(42),"#FFD92F",2); center(d,(120,1860,width-120,1910),"THANK YOU FOR WATCHING",font(21),"#D6E5FF")
+    out=Image.alpha_composite(base,layer).convert("RGB"); output.parent.mkdir(parents=True,exist_ok=True); out.save(output,quality=96); return output

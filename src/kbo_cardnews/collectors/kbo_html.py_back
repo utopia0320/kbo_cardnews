@@ -1,0 +1,29 @@
+from datetime import date
+import re, requests
+from bs4 import BeautifulSoup
+from ..models import DailyResult, GameResult
+URL = "https://www.koreabaseball.com/Schedule/Schedule.aspx"
+TEAMS = ("KIA","삼성","LG","두산","KT","SSG","롯데","한화","NC","키움")
+STADIUMS = ("잠실","고척","문학","수원","대전","광주","대구","사직","창원")
+
+def collect(target: date, timeout: int = 20):
+    r = requests.get(URL, params={"year": target.year, "month": f"{target.month:02d}"}, timeout=timeout, headers={"User-Agent":"Mozilla/5.0"})
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
+    rows = soup.select("#tblScheduleList tbody tr") or soup.select("table tbody tr")
+    games, current_day = [], None
+    for row in rows:
+        cells = [re.sub(r"\s+", " ", c.get_text(" ", strip=True)).strip() for c in row.select("th,td")]
+        joined = " | ".join(cells)
+        dm = re.search(r"(\d{1,2})[./](\d{1,2})", joined)
+        if dm: current_day = (int(dm.group(1)), int(dm.group(2)))
+        if current_day != (target.month, target.day): continue
+        teams = [t for t in TEAMS if t in joined]
+        if len(teams) < 2: continue
+        score = re.search(r"(\d{1,2})\s*[:：-]\s*(\d{1,2})", joined)
+        cancelled = any(x in joined for x in ("취소","우천","노게임"))
+        stadium = next((c for c in cells if any(s in c for s in STADIUMS)), "")
+        games.append(GameResult(stadium, teams[0], teams[1], int(score.group(1)) if score else None, int(score.group(2)) if score else None, "CANCELLED" if cancelled else "FINAL", "우천" if "우천" in joined else None))
+    if not games:
+        raise RuntimeError("KBO 페이지에서 결과를 찾지 못했습니다. --input data/manual.json으로 실행하세요.")
+    return DailyResult(target.isoformat(), games[:5])

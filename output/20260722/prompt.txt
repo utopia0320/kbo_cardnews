@@ -1,0 +1,20 @@
+Create a premium 9:16 Korean professional baseball result poster BACKGROUND.
+Visual quality: major sports broadcaster, cinematic sports photography, polished 3D graphics.
+Art direction: deep cobalt blue and championship gold, premium broadcast graphics.
+
+Composition:
+- Reserve top 18% for a huge title.
+- Create exactly 5 stacked cinematic matchup sections.
+- Each section has a dynamic fictional Korean baseball player or anonymous helmeted silhouette, stadium lights, particles and team-color energy.
+- Leave a clean dark scoreboard rectangle in the center/right of every section.
+- Never draw readable text, letters, numbers, scores, team logos, watermarks, sponsors, or recognizable real-player faces.
+- Keep subjects away from scoreboard rectangles.
+
+Mood references only; do not render these words or numbers:
+Section 1: 키움 versus 삼성, final score 3 to 1, 고척스카이돔.
+Section 2: SSG versus 롯데, final score 7 to 3, 인천SSG랜더스필드.
+Section 3: 한화 versus KIA, final score 7 to 3, 대전 한화생명이글스파크.
+Section 4: NC versus LG, cancelled due to 우천, 잠실야구장.
+Section 5: KT versus 두산, cancelled due to 우천, 수원KT위즈파크.
+
+Output only finished background artwork.

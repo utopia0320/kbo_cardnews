@@ -1,0 +1,28 @@
+app:
+  output_dir: output
+
+# image:
+#   provider: gemini
+# AI Studio에서 현재 사용 가능한 이미지 생성 모델로 변경 가능
+#   model: gemini-2.5-flash-image
+#   aspect_ratio: "9:16"
+#   image_size: "2K"
+
+image:
+  provider: local
+  backgrounds_dir: assets/backgrounds
+  selection: random
+  aspect_ratio: "9:16"
+
+canvas:
+  width: 1080
+  height: 1920
+
+design:
+  themes:
+    - blue_gold_stadium
+    - electric_blue
+    - orange_fire
+    - rainy_night
+    - championship_gold
+    - crimson_rivalry

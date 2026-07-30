@@ -1,0 +1,50 @@
+{
+  "date": "2026-07-18",
+  "games": [
+    {
+      "stadium": "잠실",
+      "away": "KT",
+      "home": "LG",
+      "away_score": 8,
+      "home_score": 2,
+      "status": "FINAL",
+      "reason": null
+    },
+    {
+      "stadium": "대구",
+      "away": "롯데",
+      "home": "삼성",
+      "away_score": 0,
+      "home_score": 5,
+      "status": "FINAL",
+      "reason": null
+    },
+    {
+      "stadium": "문학",
+      "away": "KIA",
+      "home": "SSG",
+      "away_score": 12,
+      "home_score": 2,
+      "status": "FINAL",
+      "reason": null
+    },
+    {
+      "stadium": "창원",
+      "away": "두산",
+      "home": "NC",
+      "away_score": 12,
+      "home_score": 9,
+      "status": "FINAL",
+      "reason": null
+    },
+    {
+      "stadium": "대전",
+      "away": "키움",
+      "home": "한화",
+      "away_score": 4,
+      "home_score": 2,
+      "status": "FINAL",
+      "reason": null
+    }
+  ]
+}
